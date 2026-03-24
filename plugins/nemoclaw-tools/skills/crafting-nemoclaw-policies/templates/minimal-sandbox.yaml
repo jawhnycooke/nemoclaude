@@ -1,0 +1,27 @@
+version: 1
+
+# Minimal NemoClaw sandbox policy — locked-down baseline.
+# Start here and selectively open access as needed.
+
+filesystem_policy:
+  include_workdir: true
+  read_only:
+    - /usr
+    - /lib
+    - /proc
+    - /dev/urandom
+    - /etc
+  read_write:
+    - /sandbox
+    - /tmp
+    - /dev/null
+
+landlock:
+  compatibility: best_effort
+
+process:
+  run_as_user: sandbox
+  run_as_group: sandbox
+
+network_policies: {}
+# No network access by default. Add policies as needed.

@@ -1,0 +1,14 @@
+{
+  "id": "my-plugin",
+  "name": "My Plugin",
+  "version": "0.1.0",
+  "description": "A custom OpenClaw plugin for NemoClaw",
+  "entry": "./index.ts",
+  "skills": ["./skills"],
+  "capabilities": {
+    "providers": false,
+    "tools": false,
+    "channels": false,
+    "skills": true
+  }
+}

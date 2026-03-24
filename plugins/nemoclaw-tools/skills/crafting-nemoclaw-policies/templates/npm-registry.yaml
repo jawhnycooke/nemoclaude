@@ -1,0 +1,61 @@
+version: 1
+
+# NemoClaw policy: npm and PyPI registry access.
+# Allows the agent to install packages from npm and PyPI.
+
+filesystem_policy:
+  include_workdir: true
+  read_only:
+    - /usr
+    - /lib
+    - /proc
+    - /dev/urandom
+    - /etc
+    - /app
+  read_write:
+    - /sandbox
+    - /tmp
+    - /dev/null
+    - /var/log
+
+landlock:
+  compatibility: best_effort
+
+process:
+  run_as_user: sandbox
+  run_as_group: sandbox
+
+network_policies:
+  npm_registry:
+    name: npm-registry-access
+    endpoints:
+      - host: registry.npmjs.org
+        port: 443
+        protocol: rest
+        tls: terminate
+        enforcement: enforce
+        access: read-only
+    binaries:
+      - { path: /usr/bin/node }
+      - { path: /usr/local/bin/npm }
+      - { path: /usr/bin/curl }
+
+  pypi_registry:
+    name: pypi-registry-access
+    endpoints:
+      - host: pypi.org
+        port: 443
+        protocol: rest
+        tls: terminate
+        enforcement: enforce
+        access: read-only
+      - host: files.pythonhosted.org
+        port: 443
+        protocol: rest
+        tls: terminate
+        enforcement: enforce
+        access: read-only
+    binaries:
+      - { path: /usr/bin/python3 }
+      - { path: /usr/local/bin/pip }
+      - { path: /usr/bin/curl }
