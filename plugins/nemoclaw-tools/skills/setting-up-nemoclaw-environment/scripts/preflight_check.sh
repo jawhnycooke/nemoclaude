@@ -165,7 +165,7 @@ echo ""
 
 echo "=== Summary ==="
 if [ "$FAIL_COUNT" -eq 0 ]; then
-    echo "  All checks passed. Ready to run: nemoclaw setup"
+    echo "  All checks passed. Ready to run: nemoclaw onboard"
     exit 0
 else
     echo "  $FAIL_COUNT check(s) failed. Resolve the issues above before running setup."

@@ -5,7 +5,7 @@ description: Manages credential providers for NemoClaw sandboxes — create, ins
 
 # Managing NemoClaw Providers
 
-NemoClaw uses OpenShell credential providers to inject API keys and configuration into sandboxed containers. Running `nemoclaw setup` registers the initial NVIDIA provider automatically. These commands manage additional providers for other services.
+NemoClaw uses OpenShell credential providers to inject API keys and configuration into sandboxed containers. Running `nemoclaw onboard` registers the initial NVIDIA provider automatically. These commands manage additional providers for other services.
 
 All provider management happens from the **host** — the user's machine where Claude Code runs.
 
@@ -97,6 +97,29 @@ The typical lifecycle for a credential provider follows this sequence:
 4. **Delete** -- Remove the provider when access is no longer needed.
 
 Providers persist across sandbox restarts. Credentials are stored in `~/.nemoclaw/credentials.json` on the host.
+
+## Switching Inference Providers
+
+Separate from credential providers, NemoClaw supports switching the active inference backend at runtime via OpenShell:
+
+```bash
+# Switch to NVIDIA Cloud
+openshell inference set --provider nvidia-nim --model nvidia/nemotron-3-super-120b-a12b
+
+# Switch to Local vLLM
+openshell inference set --provider vllm-local --model nvidia/nemotron-3-nano-30b-a3b
+
+# Switch to Local NIM
+openshell inference set --provider nim-local --model nvidia/nemotron-3-super-120b-a12b
+
+# Check current config
+openshell inference get
+
+# Partial update (model only)
+openshell inference update --model nvidia/nemotron-cascade-2-30b-a3b
+```
+
+No sandbox restart is required when switching providers.
 
 ## Detailed Reference
 

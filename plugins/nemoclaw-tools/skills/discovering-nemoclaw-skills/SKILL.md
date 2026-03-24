@@ -41,22 +41,30 @@ For direct installation inside the sandbox, the policy must allow egress to Claw
 ```yaml
 network_policies:
   clawhub:
-    name: clawhub-registry
+    name: clawhub
     endpoints:
-      - host: clawhub.ai
+      - host: clawhub.com
         port: 443
         protocol: rest
         tls: terminate
         enforcement: enforce
-        access: read-only
+        rules:
+          - allow:
+              method: GET
+              path: /**
+          - allow:
+              method: POST
+              path: /**
+    binaries:
+      - { path: /usr/local/bin/openclaw }
+  npm_registry:
+    name: npm_registry
+    endpoints:
       - host: registry.npmjs.org
         port: 443
-        protocol: rest
-        tls: terminate
-        enforcement: enforce
-        access: read-only
+        access: full
     binaries:
-      - { path: /usr/bin/node }
+      - { path: /usr/local/bin/openclaw }
       - { path: /usr/local/bin/npm }
 ```
 

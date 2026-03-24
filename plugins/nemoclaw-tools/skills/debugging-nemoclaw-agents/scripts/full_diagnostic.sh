@@ -5,7 +5,7 @@
 
 set -euo pipefail
 
-SANDBOX_NAME="${1:-default}"
+SANDBOX_NAME="${1:-nemoclaw}"
 PASSED=0
 FAILED=0
 FAILURES=()
@@ -36,10 +36,10 @@ echo "Sandbox: $SANDBOX_NAME"
 echo "Date:    $(date '+%Y-%m-%d %H:%M:%S')"
 divider
 
-for cmd in openclaw openshell; do
+for cmd in nemoclaw openshell; do
     if ! command -v "$cmd" &>/dev/null; then
         echo "ERROR: $cmd CLI not found in PATH"
-        echo "Run 'nemoclaw setup' to install dependencies."
+        echo "Run 'nemoclaw onboard' to install dependencies."
         exit 1
     fi
 done
@@ -47,56 +47,54 @@ done
 # -------------------------------------------------------------------
 # Check 1: Sandbox status
 # -------------------------------------------------------------------
-echo "[1/3] Sandbox Status"
+echo "[1/4] Sandbox Status"
 echo ""
 
-STATUS_JSON=$(openclaw nemoclaw status --json 2>&1) || {
-    record_fail "Could not retrieve sandbox status. Is the sandbox running?"
-    STATUS_JSON=""
+SANDBOX_OUTPUT=$(openshell sandbox get "$SANDBOX_NAME" 2>&1) || {
+    record_fail "Could not retrieve sandbox '$SANDBOX_NAME'. Is it created?"
+    SANDBOX_OUTPUT=""
 }
 
-if [ -n "$STATUS_JSON" ]; then
-    echo "$STATUS_JSON" | python3 -c "
-import json, sys
+if [ -n "$SANDBOX_OUTPUT" ]; then
+    # Extract phase from output
+    PHASE=$(echo "$SANDBOX_OUTPUT" | grep -i "Phase:" | head -1 | sed 's/.*Phase:[[:space:]]*//' | tr -d '[:cntrl:]')
+    echo "  Phase: ${PHASE:-unknown}"
 
-try:
-    data = json.load(sys.stdin)
-    sandbox_state = data.get('sandbox', {}).get('state', 'unknown')
-    blueprint_status = data.get('blueprint', {}).get('status', 'unknown')
-    provider = data.get('inference', {}).get('provider', 'unknown')
-    model = data.get('inference', {}).get('model', 'unknown')
-
-    print(f'  Sandbox:    {sandbox_state}')
-    print(f'  Blueprint:  {blueprint_status}')
-    print(f'  Inference:  {provider}')
-    print(f'  Model:      {model}')
-
-    issues = []
-    if sandbox_state != 'running':
-        issues.append(f'sandbox state is {sandbox_state}')
-    if blueprint_status not in ('success', 'running'):
-        issues.append(f'blueprint status is {blueprint_status}')
-    if provider == 'unknown':
-        issues.append('inference provider not configured')
-
-    if issues:
-        print(f'  FAIL: {'; '.join(issues)}')
-        sys.exit(1)
-    else:
-        print('  PASS')
-        sys.exit(0)
-except json.JSONDecodeError:
-    print('  FAIL: could not parse status JSON')
-    sys.exit(1)
-" 2>&1 && record_pass || record_fail "Sandbox status check found issues (see above)"
+    if [[ "$PHASE" == *"Ready"* ]]; then
+        record_pass
+    else
+        record_fail "Sandbox phase is '$PHASE' (expected 'Ready')"
+    fi
 fi
 
 divider
 
 # -------------------------------------------------------------------
-# Check 2: Active policy
+# Check 2: Inference configuration
 # -------------------------------------------------------------------
-echo "[2/3] Active Policy for '$SANDBOX_NAME'"
+echo "[2/4] Inference Configuration"
+echo ""
+
+INFERENCE_OUTPUT=$(openshell inference get 2>&1) || {
+    record_fail "Could not retrieve inference configuration."
+    INFERENCE_OUTPUT=""
+}
+
+if [ -n "$INFERENCE_OUTPUT" ]; then
+    echo "$INFERENCE_OUTPUT" | head -10
+    if echo "$INFERENCE_OUTPUT" | grep -qi "provider"; then
+        record_pass
+    else
+        record_fail "Inference provider not configured"
+    fi
+fi
+
+divider
+
+# -------------------------------------------------------------------
+# Check 3: Active policy
+# -------------------------------------------------------------------
+echo "[3/4] Active Policy for '$SANDBOX_NAME'"
 echo ""
 
 POLICY_OUTPUT=$(openshell policy get "$SANDBOX_NAME" 2>&1) || {
@@ -116,12 +114,12 @@ fi
 divider
 
 # -------------------------------------------------------------------
-# Check 3: Recent logs
+# Check 4: Recent logs
 # -------------------------------------------------------------------
-echo "[3/3] Last 20 Log Lines"
+echo "[4/4] Last 20 Log Lines"
 echo ""
 
-LOG_OUTPUT=$(openclaw nemoclaw logs --lines 20 2>&1) || {
+LOG_OUTPUT=$(openshell logs "$SANDBOX_NAME" -n 20 2>&1) || {
     record_fail "Could not retrieve logs. Sandbox may not be running."
     LOG_OUTPUT=""
 }
@@ -153,10 +151,11 @@ if [ "$FAILED" -gt 0 ]; then
     done
     echo ""
     echo "  Suggested next steps:"
-    echo "    1. If the sandbox is not running: openclaw nemoclaw launch"
+    echo "    1. If the sandbox is not running: nemoclaw onboard (or openshell sandbox create)"
     echo "    2. If the policy is missing or wrong: openshell policy set $SANDBOX_NAME --policy <file> --wait"
     echo "    3. If logs show errors: connect to the sandbox and run 'openclaw plugins doctor'"
-    echo "    4. See reference/common-errors.md for a table of known issues and fixes."
+    echo "    4. Run 'nemoclaw debug' for a full diagnostic tarball."
+    echo "    5. See reference/common-errors.md for a table of known issues and fixes."
     exit 1
 else
     echo ""

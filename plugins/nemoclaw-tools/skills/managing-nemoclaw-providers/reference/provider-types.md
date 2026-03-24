@@ -7,7 +7,7 @@ Detailed reference for each credential provider type supported by OpenShell. Pro
 | Type | Environment Variables | Notes |
 |------|----------------------|-------|
 | `claude` | `ANTHROPIC_API_KEY` | For Anthropic Claude API access. Use `--from-existing` to pull from the current shell environment. |
-| `nvidia` | `NVIDIA_API_KEY` | For NVIDIA NIM and build.nvidia.com endpoints. Registered automatically by `nemoclaw setup`. Stored in `~/.nemoclaw/credentials.json`. |
+| `nvidia` | `NVIDIA_API_KEY` | For NVIDIA NIM and build.nvidia.com endpoints. Registered automatically by `nemoclaw onboard`. Stored in `~/.nemoclaw/credentials.json`. |
 | `github` | `GITHUB_TOKEN` | For GitHub API access. Use `--from-existing` to pull from the current shell environment. |
 | `openai` | `OPENAI_API_KEY`, `OPENAI_BASE_URL` | For OpenAI-compatible endpoints, including Ollama. Requires `--credential` for the key and `--config` for the base URL when targeting non-OpenAI services. |
 | `generic` | User-defined key-value pairs | For any API or service. Pass arbitrary key-value pairs via `--credential`. |
@@ -36,7 +36,7 @@ Provides access to NVIDIA NIM inference endpoints and build.nvidia.com.
 openshell provider create --name my-nvidia --type nvidia --from-existing
 ```
 
-This provider is registered automatically during `nemoclaw setup`. Manual creation is only needed for additional NVIDIA credentials or custom configurations.
+This provider is registered automatically during `nemoclaw onboard`. Manual creation is only needed for additional NVIDIA credentials or custom configurations.
 
 **Required environment variable:** `NVIDIA_API_KEY` must be set in the current shell when using `--from-existing`.
 

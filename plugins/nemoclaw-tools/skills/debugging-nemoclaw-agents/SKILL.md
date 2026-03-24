@@ -23,20 +23,23 @@ Diagnostic Progress:
 ## Step 1: Check Sandbox Status (HOST)
 
 ```bash
-openclaw nemoclaw status --json
+nemoclaw status
+nemoclaw <name> status
 ```
 
-Parse the JSON output and verify three fields:
+Verify:
 
-- **sandbox.state** should be `running`. If it is `stopped` or `unknown`, the container is not up.
-- **blueprint.status** should be `success`. If it is `failed`, the bootstrap did not complete.
-- **inference.provider** should match the expected provider (e.g., `nvidia`, `local`).
+- The sandbox is listed and shows as Ready (via `openshell sandbox list`).
+- The inference provider and model are correct (via `openshell inference get`).
 
-If the sandbox is not running, re-launch it:
+For detailed sandbox info including full policy:
 
 ```bash
-openclaw nemoclaw launch
+openshell sandbox get <name>
+openshell inference get
 ```
+
+If the sandbox is not running, check `openshell sandbox list` for its phase. If it's missing, recreate it with `nemoclaw onboard` or `openshell sandbox create`.
 
 ## Step 2: Review Active Policy (HOST)
 
@@ -46,7 +49,7 @@ openshell policy get <sandbox-name>
 
 Verify the policy is not blocking endpoints the agent needs. Common items to check:
 
-- `network_policies.allowed_endpoints` includes all required API hosts.
+- Each required API host has an entry under `network_policies.<policy-name>.endpoints[].host`.
 - `filesystem_policy.read_write` includes all paths the agent writes to.
 - No deny rules override the needed allow rules.
 
@@ -56,10 +59,24 @@ If the policy is missing an endpoint, update the policy YAML and re-apply:
 openshell policy set <sandbox-name> --policy policy.yaml --wait
 ```
 
+Or use the built-in preset system:
+
+```bash
+nemoclaw <name> policy-add
+```
+
 ## Step 3: Stream Logs (HOST)
 
 ```bash
-openclaw nemoclaw logs --follow
+nemoclaw <name> logs --follow
+```
+
+Or with more filtering via OpenShell:
+
+```bash
+openshell logs <name> --tail
+openshell logs <name> -n 50
+openshell logs <name> --since 5m --source sandbox --level debug
 ```
 
 Look for these error patterns in the output:
@@ -68,12 +85,6 @@ Look for these error patterns in the output:
 - `network policy denied` -- an endpoint was blocked by policy.
 - `inference timeout` -- the inference provider did not respond.
 - `blueprint failed` -- the sandbox bootstrap did not complete.
-
-Use `--lines N` to limit output when searching for a specific error:
-
-```bash
-openclaw nemoclaw logs --lines 50
-```
 
 ## Step 4: Run Plugin Doctor (SANDBOX)
 
@@ -104,15 +115,21 @@ If the response fails, check:
 - The API key or credentials are injected correctly via OpenShell providers.
 - The model specified in the inference config exists and is available.
 
-## Bundled Diagnostic Script
-
-Run all host-side checks in a single pass:
+Verify inference configuration from the host:
 
 ```bash
-bash scripts/full_diagnostic.sh
+openshell inference get
 ```
 
-The script accepts an optional sandbox name as the first argument (defaults to `default`). It runs Steps 1-3 and prints a formatted summary indicating which checks passed and which failed, along with suggested next steps.
+## Quick Diagnostics
+
+NemoClaw has built-in diagnostics:
+
+```bash
+nemoclaw debug              # Collect diagnostics
+nemoclaw debug --quick      # Quick diagnostic check
+nemoclaw debug --output FILE  # Save diagnostics tarball for bug reports
+```
 
 ## Common Errors Reference
 

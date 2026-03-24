@@ -43,5 +43,5 @@ Use this checklist when auditing NemoClaw sandbox policies. Every item should be
 
 - [ ] Policy is audited before each deployment
 - [ ] Policy is re-audited after any runtime modification
-- [ ] Policy revision history is reviewed for unexpected changes (`openshell policy get <name> --rev N`)
+- [ ] Policy revision history is reviewed for unexpected changes (`openshell policy list <name>` and `openshell policy get <name> --rev N`)
 - [ ] Audit findings are tracked and resolved before promotion to production

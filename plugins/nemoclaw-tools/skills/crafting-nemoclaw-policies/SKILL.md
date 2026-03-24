@@ -9,7 +9,18 @@ OpenShell policies control what a NemoClaw sandbox can access. Policies are YAML
 
 All policy commands run from the **host**.
 
-## Policy Workflow
+## Quick Start: Policy Presets
+
+NemoClaw includes built-in policy presets for common use cases:
+
+```bash
+nemoclaw <name> policy-add       # Add a preset interactively
+nemoclaw <name> policy-list      # List presets (● = applied)
+```
+
+For custom policies, follow the full workflow below.
+
+## Custom Policy Workflow
 
 1. Choose a template or write a custom policy
 2. Validate the policy: `python scripts/validate_policy.py <file>`
@@ -68,9 +79,12 @@ network_policies:
         protocol: rest
         tls: terminate
         enforcement: enforce
-        access: read-only
+        rules:
+          - allow:
+              method: GET
+              path: /**
     binaries:
-      - { path: /usr/bin/curl }
+      - { path: /usr/local/bin/openclaw }
 ```
 
 ## Validation

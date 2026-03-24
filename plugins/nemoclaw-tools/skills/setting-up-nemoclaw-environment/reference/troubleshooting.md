@@ -4,7 +4,7 @@ Common setup failures and their fixes when configuring the NemoClaw environment.
 
 ## Docker Not Running
 
-**Symptom**: `nemoclaw setup` fails with "Cannot connect to Docker daemon" or similar.
+**Symptom**: `nemoclaw onboard` fails with "Cannot connect to Docker daemon" or similar.
 
 **Fix**:
 - macOS: Open Docker Desktop, or start Colima with `colima start`.
@@ -43,12 +43,12 @@ export PATH="$HOME/.npm-global/bin:$PATH"
 **Fix**:
 1. Verify the key is valid at [build.nvidia.com](https://build.nvidia.com).
 2. Check the stored key in `~/.nemoclaw/credentials.json`. Ensure there are no leading/trailing whitespace characters.
-3. Re-run `nemoclaw setup --reconfigure` to re-enter the key.
+3. Re-run `nemoclaw onboard` to re-enter the key.
 4. Confirm the key has the correct permissions/scopes for the target inference model.
 
 ## Sandbox Creation Fails
 
-**Symptom**: `nemoclaw setup` or `openshell sandbox create` exits with an error during container creation.
+**Symptom**: `nemoclaw onboard` or `openshell sandbox create` exits with an error during container creation.
 
 **Fix**:
 - Check Docker logs: `docker logs <container_id>`.
@@ -66,9 +66,9 @@ export PATH="$HOME/.npm-global/bin:$PATH"
 - Review gateway logs: `openshell logs`.
 - On macOS, ensure Docker Desktop or Colima is running before starting the gateway.
 
-## `nemoclaw setup` Hangs
+## `nemoclaw onboard` Hangs
 
-**Symptom**: The setup command appears to stall without producing output.
+**Symptom**: The onboard command appears to stall without producing output.
 
 **Fix**:
 - Check network connectivity to nvidia.com and any container registries.
@@ -90,4 +90,4 @@ export PATH="$HOME/.npm-global/bin:$PATH"
   ```bash
   ls -l /var/run/docker.sock
   ```
-- Avoid running `nemoclaw setup` with `sudo` unless specifically required. Running as root can create files owned by root in `~/.nemoclaw/`, causing later permission issues.
+- Avoid running `nemoclaw onboard` with `sudo` unless specifically required. Running as root can create files owned by root in `~/.nemoclaw/`, causing later permission issues.

@@ -35,7 +35,7 @@ description: Does X when Y. Use when Z.
 ---
 ```
 
-**name**: Required. Max 64 characters. Lowercase letters, numbers, and hyphens only. Cannot contain "anthropic" or "claude". Use gerund form (e.g., `processing-pdfs`).
+**name**: Required. Max 64 characters. Lowercase letters, numbers, and hyphens only. Use gerund form (e.g., `processing-pdfs`).
 
 **description**: Required. Max 1024 characters. Write in third person. Include both what the skill does AND when to use it. Be specific — this is how the agent decides whether to load the skill.
 
@@ -49,10 +49,11 @@ Skills only work **inside** the NemoClaw sandbox:
 
 ## Load Precedence
 
-Skills load from three locations (highest to lowest priority):
+Skills load from four locations (highest to lowest priority):
 1. Workspace skills: `<workspace>/skills/` — highest priority
 2. Local/managed skills: `~/.openclaw/skills/`
-3. Bundled skills — lowest priority
+3. Bundled skills: installed with OpenClaw
+4. Plugin-shipped skills: bundled with plugins — lowest priority
 
 If a skill name conflicts, the higher-priority location wins.
 

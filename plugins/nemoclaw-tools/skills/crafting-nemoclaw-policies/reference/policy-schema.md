@@ -57,7 +57,31 @@ network_policies:
 | `protocol` | str | `rest`, `grpc`, etc. | Wire protocol |
 | `tls` | str | `terminate`, `passthrough` | TLS handling mode |
 | `enforcement` | str | `enforce`, `audit` | Whether to block or log violations |
-| `access` | str | `read-only`, `read-write` | Access level for the endpoint |
+| `access` | str | `read-only`, `full` | Access level for the endpoint |
+| `rules` | list | allow/deny rules | Fine-grained HTTP method and path rules (optional, alternative to `access`) |
+
+### Rules Block
+
+When `rules` is used instead of `access`, each entry specifies HTTP method and path patterns:
+
+```yaml
+endpoints:
+  - host: api.example.com
+    port: 443
+    protocol: rest
+    tls: terminate
+    enforcement: enforce
+    rules:
+      - allow:
+          method: GET
+          path: /**
+      - allow:
+          method: POST
+          path: /api/v1/**
+```
+
+- `method`: HTTP method (`GET`, `POST`, `PUT`, `DELETE`, `*` for any)
+- `path`: URL path pattern (`/**` for all paths, `/api/**` for prefix matching)
 
 ### Binary Fields
 
@@ -93,7 +117,22 @@ network_policies:
         protocol: rest
         tls: terminate
         enforcement: enforce
-        access: read-only
+        rules:
+          - allow:
+              method: GET
+              path: /**
     binaries:
       - { path: /usr/bin/curl }
+  github:
+    name: github
+    endpoints:
+      - host: github.com
+        port: 443
+        access: full
+      - host: api.github.com
+        port: 443
+        access: full
+    binaries:
+      - { path: /usr/bin/gh }
+      - { path: /usr/bin/git }
 ```

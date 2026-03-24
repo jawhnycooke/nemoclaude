@@ -1,5 +1,5 @@
 {
   "name": "nemoclaw-tools",
   "description": "Skills for managing NemoClaw sandboxes, security policies, credential providers, agent debugging, and OpenClaw skill/plugin development",
-  "version": "0.1.0"
+  "version": "0.2.0"
 }

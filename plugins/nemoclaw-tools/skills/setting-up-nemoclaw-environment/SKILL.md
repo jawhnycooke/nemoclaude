@@ -29,24 +29,19 @@ The script checks OS compatibility, Docker availability, Node.js/npm versions, a
 | RAM | 8 GB |
 | Disk | 20 GB free |
 
-## Setup Paths
+## Installation
 
-NemoClaw provides two entry points for initial configuration. Both achieve the same end state.
-
-### Full Automated Setup
+Install the NemoClaw CLI:
 
 ```bash
-nemoclaw setup
+curl -fsSL https://nvidia.com/nemoclaw.sh | bash
 ```
 
-Performs the complete host-side setup sequence:
+After installation, run `nemoclaw --help` to verify it's on your PATH.
 
-1. Installs and configures the OpenShell gateway.
-2. Registers inference providers (NVIDIA by default).
-3. Pulls the sandbox container image.
-4. Creates the initial sandbox.
+## Setup Paths
 
-On first run, the command prompts for an NVIDIA API key and stores it in `~/.nemoclaw/credentials.json`. Subsequent runs reuse the stored key unless `--reconfigure` is passed.
+NemoClaw provides multiple entry points for initial configuration.
 
 ### Interactive Onboard Wizard
 
@@ -54,28 +49,62 @@ On first run, the command prompts for an NVIDIA API key and stores it in `~/.nem
 nemoclaw onboard
 ```
 
-An interactive alternative to `nemoclaw setup`. The wizard walks through each configuration step with prompts and explanations. This path is recommended for users who prefer guided setup or need to selectively configure components.
+The wizard walks through each configuration step with prompts and explanations: configuring inference endpoint and credentials, setting up the OpenShell gateway, and creating the initial sandbox. This is the recommended path for most users.
+
+### DGX Spark Setup
+
+```bash
+nemoclaw setup-spark
+```
+
+DGX Spark specific setup that fixes cgroup v2 and Docker configuration issues. Use this on NVIDIA DGX Spark hardware before or after `nemoclaw onboard`.
 
 ## NVIDIA API Key Configuration
 
-NemoClaw uses the NVIDIA API for inference. A valid API key is required before sandbox agents can function.
+NemoClaw uses the NVIDIA API for cloud inference. A valid API key is required when using the `nvidia-nim` provider.
 
 - Obtain a key from [build.nvidia.com](https://build.nvidia.com).
-- On first run of `nemoclaw setup` or `nemoclaw onboard`, the key is prompted and saved to `~/.nemoclaw/credentials.json`.
-- To update the key manually, edit `~/.nemoclaw/credentials.json` or re-run setup with `--reconfigure`.
+- During `nemoclaw onboard`, the key is prompted and saved to `~/.nemoclaw/credentials.json`.
+- To update the key manually, edit `~/.nemoclaw/credentials.json` or re-run `nemoclaw onboard`.
 - The key is injected into sandboxes automatically via OpenShell provider configuration.
+
+## Inference Providers
+
+NemoClaw supports multiple inference backends. Switch between them at runtime:
+
+```bash
+# Switch to NVIDIA Cloud
+openshell inference set --provider nvidia-nim --model nvidia/nemotron-3-super-120b-a12b
+
+# Switch to Local vLLM
+openshell inference set --provider vllm-local --model nvidia/nemotron-3-nano-30b-a3b
+
+# Switch to Local NIM
+openshell inference set --provider nim-local --model nvidia/nemotron-3-super-120b-a12b
+
+# Check current inference config
+openshell inference get
+```
 
 ## Verification
 
-After setup completes, verify the environment end-to-end. This requires connecting to a sandbox.
+After setup completes, verify the environment end-to-end.
 
-### Step 1 — Connect to the sandbox (HOST-side)
+### Step 1 — Check sandbox status (HOST-side)
+
+```bash
+nemoclaw status
+openshell sandbox list
+openshell inference get
+```
+
+### Step 2 — Connect to the sandbox (HOST-side)
 
 ```bash
 nemoclaw <name> connect
 ```
 
-### Step 2 — Test inference (SANDBOX-side)
+### Step 3 — Test inference (SANDBOX-side)
 
 Once inside the container, run:
 
@@ -83,7 +112,7 @@ Once inside the container, run:
 openclaw agent --agent main --local -m "Test inference" --session-id debug
 ```
 
-A successful response from the agent confirms that the OpenShell gateway, NVIDIA inference provider, and sandbox are all configured correctly.
+A successful response from the agent confirms that the OpenShell gateway, inference provider, and sandbox are all configured correctly.
 
 ## Troubleshooting
 
