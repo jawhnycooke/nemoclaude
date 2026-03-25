@@ -1,0 +1,1 @@
+For the NVIDIA Nemotron-Cascade 2-30B-A3B model, the recommended sampling parameters are a temperature of 1.0 and a top_p of 0.95. 

@@ -1,6 +1,7 @@
 # Project-specific
 ai_docs/
 .claude/
+.env_dgx_spark
 
 # Python
 __pycache__/

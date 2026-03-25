@@ -57,7 +57,7 @@ The `--wait` flag blocks until the sandbox confirms the policy is active. Use `-
 
 The audit script inspects the following areas:
 
-- **Network policies**: Wildcard or overly broad hostnames in endpoints, missing TLS on port 443, shell binaries with network access
+- **Network policies**: Wildcard or overly broad hostnames, missing TLS on port 443, shell binaries with network access, `access: full` grants, wildcard HTTP methods (`method: '*'`), missing binary restrictions, duplicate endpoints across policies
 - **Filesystem policies**: Read-write access on sensitive paths (`/etc`, `/usr`, `/lib`, `/proc`)
 - **Process policies**: Non-root sandbox user requirement
 - **Landlock**: Missing landlock configuration
